@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local development (the file is gitignored).
+# Values here override the ones in wrangler.jsonc during `wrangler dev`.
+
+ROUTER_HOST=hub.vasko.blog
+INDEX_TITLE=vasko.blog services
+CORS_ORIGIN=
