@@ -1,28 +1,28 @@
-# 03 — Как се използва
+# 03 — Usage
 
-## В браузър
+## In a browser
 
-Просто отвори адреса:
+Simply open the address:
 
 ```
 https://hub.vasko.blog
 ```
 
-Оттам нататък навигираш нормално — всичко работи както при директния адрес на услугата.
+From there, navigate as usual — everything works just like the service's direct address.
 
-## С `curl`
+## With `curl`
 
 ```bash
 curl https://hub.vasko.blog/webinar/
 ```
 
-С параметри:
+With query parameters:
 
 ```bash
 curl "https://hub.vasko.blog/api/items?limit=10"
 ```
 
-С тяло (POST):
+With a body (POST):
 
 ```bash
 curl -X POST https://hub.vasko.blog/api/items \
@@ -30,14 +30,14 @@ curl -X POST https://hub.vasko.blog/api/items \
   -d '{"name":"test"}'
 ```
 
-## От JavaScript
+## From JavaScript
 
 ```js
 const res = await fetch("https://hub.vasko.blog/api/items");
 const data = await res.json();
 ```
 
-С тяло:
+With a body:
 
 ```js
 await fetch("https://hub.vasko.blog/api/items", {
@@ -49,37 +49,37 @@ await fetch("https://hub.vasko.blog/api/items", {
 
 ## WebSocket
 
-Работи директно — същият адрес, само схемата е `wss://`:
+It works directly — use the same address with the `wss://` scheme:
 
 ```js
 const ws = new WebSocket("wss://hub.vasko.blog/stream/live");
 ```
 
-## Какво се запазва
+## What is preserved
 
-Всичко, което изпратиш, пристига до услугата непроменено:
+Everything you send reaches the service unchanged:
 
-- методът (`GET`, `POST`, `PUT`, `DELETE`…)
-- тялото на заявката
-- параметрите след `?`
-- всички хедъри, които си сложил
+- The method (`GET`, `POST`, `PUT`, `DELETE`, etc.)
+- The request body
+- Query parameters after `?`
+- All headers you set
 
-## Допълнителни хедъри
+## Additional headers
 
-Услугата вижда още няколко хедъра, които ѝ казват откъде идва заявката:
+The service also sees several headers that tell it where the request came from:
 
-| Хедър | Значение |
+| Header | Meaning |
 |---|---|
-| `X-Forwarded-Host` | адресът, който клиентът е отворил |
+| `X-Forwarded-Host` | Address opened by the client |
 | `X-Forwarded-Proto` | `https` |
-| `X-Forwarded-For` | IP на клиента |
-| `X-Real-IP` | IP на клиента |
-| `X-Router-Service` | името на услугата |
+| `X-Forwarded-For` | Client IP address |
+| `X-Real-IP` | Client IP address |
+| `X-Router-Service` | Service name |
 
 ## CORS
 
-Ако правиш заявки от браузър към друг домейн, виж дали услугата връща `Access-Control-Allow-Origin`. Ако липсва — кажи кой домейн ти трябва.
+If you make browser requests to another domain, check whether the service returns `Access-Control-Allow-Origin`. If it is missing, let us know which domain you need.
 
-## Следваща стъпка
+## Next step
 
-→ [04 — Грешки](04-errors.md)
+→ [04 — Errors](04-errors.md)

@@ -1,8 +1,8 @@
-# 04 — Грешки
+# 04 — Errors
 
-## Какво виждаш
+## What you see
 
-Ако нещо не е наред, отговорът е JSON:
+If something goes wrong, the response is JSON:
 
 ```json
 {
@@ -12,47 +12,47 @@
 }
 ```
 
-Полето `error` казва какво е станало. Полето `available` показва кои услуги съществуват.
+The `error` field tells you what happened. The `available` field lists the services that exist.
 
-## Кодовете
+## Error codes
 
 ### `404 — unknown_service`
 
-Услугата не съществува или не е публична.
+The service does not exist or is not public.
 
-**Какво да направиш:** виж списъка в `available` или отвори `https://hub.vasko.blog/`.
+**What to do:** check the `available` list or open `https://hub.vasko.blog/`.
 
 ---
 
 ### `502 — upstream_unreachable`
 
-Услугата съществува, но не отговаря в момента.
+The service exists but is not responding right now.
 
-**Какво да направиш:** изчакай минута и опитай пак. Ако продължава — услугата е спряна, не е проблем в адреса.
+**What to do:** wait a minute and try again. If the problem continues, the service is down; the address is not the issue.
 
 ---
 
 ### `508 — routing_loop`
 
-Техническа грешка в конфигурацията — услугата сочи към самата себе си.
+A configuration error — the service points to itself.
 
-**Какво да направиш:** няма какво да направиш от твоя страна. Съобщи го.
+**What to do:** there is nothing you can do on your end. Report the issue.
 
 ---
 
 ### `500 — router_failure`
 
-Неочаквана грешка.
+An unexpected error.
 
-**Какво да направиш:** опитай отново. Ако се повтаря — съобщи го с адреса, който си отворил.
+**What to do:** try again. If it keeps happening, report the address you opened.
 
-## Какво да пратиш, ако съобщаваш проблем
+## What to include when reporting a problem
 
-1. Точния адрес, който си отворил
-2. Часът (приблизително)
-3. Какво си очаквал да видиш
-4. Какво си видял
+1. The exact address you opened
+2. The approximate time
+3. What you expected to see
+4. What you saw
 
-## Следваща стъпка
+## Next step
 
-→ [05 — Чести въпроси](05-faq.md)
+→ [05 — FAQ](05-faq.md)

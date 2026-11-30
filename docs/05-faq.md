@@ -1,53 +1,53 @@
-# 05 — Чести въпроси
+# 05 — FAQ
 
-**Трябва ли да сменя линковете, които вече ползвам?**
+**Do I need to change the links I already use?**
 
-Не. Директните адреси (`webinar.vasko.blog` и т.н.) продължават да работят. `hub.vasko.blog` е допълнителен вход.
-
----
-
-**Кой адрес да ползвам — по път или по поддомейн?**
-
-Няма значение, водят до едно и също. По път е по-удобно за споделяне, по поддомейн — за приложения, които очакват собствен домейн.
+No. Direct addresses (`webinar.vasko.blog`, etc.) will continue to work. `hub.vasko.blog` is an additional entry point.
 
 ---
 
-**Защо `hub.vasko.blog/meet/` връща 404?**
+**Which address should I use — path or subdomain?**
 
-Тази услуга не минава през `hub.vasko.blog`. Ползвай директния ѝ адрес.
-
----
-
-**Работи ли с WebSocket?**
-
-Да. Използвай `wss://hub.vasko.blog/<услуга>/...`.
+It does not matter; both lead to the same place. Paths are more convenient for sharing, while subdomains are useful for applications that expect their own domain.
 
 ---
 
-**Има ли ограничение колко бързо мога да правя заявки?**
+**Why does `hub.vasko.blog/meet/` return 404?**
 
-Router-ът не налага свои лимити. Ако услугата отзад има такива, ще получиш нейния отговор.
-
----
-
-**Кешира ли се съдържанието?**
-
-Не. Router-ът не добавя кеширане — виждаш това, което услугата върне.
+That service is not available through `hub.vasko.blog`. Use its direct address.
 
 ---
 
-**Мога ли да ползвам `hub.vasko.blog` от мобилно приложение?**
+**Does it work with WebSocket?**
 
-Да. Това е обикновен HTTPS адрес, работи навсякъде.
-
----
-
-**Как да разбера дали системата работи?**
-
-Отвори `https://hub.vasko.blog/_health`. Ако върне `"ok": true` — работи.
+Yes. Use `wss://hub.vasko.blog/<service>/...`.
 
 ---
 
-**Къде да съобщя проблем?**
+**Is there a limit on how quickly I can make requests?**
 
-Виж [04 — Грешки](04-errors.md) — там има списък какво да включиш.
+The router does not impose its own limits. If the upstream service has limits, you will receive its response.
+
+---
+
+**Is content cached?**
+
+No. The router does not add caching — you see whatever the service returns.
+
+---
+
+**Can I use `hub.vasko.blog` from a mobile app?**
+
+Yes. It is a standard HTTPS address and works anywhere.
+
+---
+
+**How can I tell if the system is running?**
+
+Open `https://hub.vasko.blog/_health`. If it returns `"ok": true`, it is running.
+
+---
+
+**Where do I report a problem?**
+
+See [04 — Errors](04-errors.md) for what to include.

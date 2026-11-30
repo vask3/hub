@@ -1,46 +1,46 @@
-# 01 — Въведение
+# 01 — Overview
 
-## Какво е `hub.vasko.blog`
+## What is `hub.vasko.blog`?
 
-Един адрес, през който се стига до всички услуги на `vasko.blog` — уебинари, видео, блог, файлове и API.
+One address for accessing all `vasko.blog` services — webinars, video, blog, file sharing, and API.
 
-Вместо да помниш десет различни имена, помниш едно.
+Instead of remembering ten different names, you only need to remember one.
 
-## Защо е направено така
+## Why it works this way
 
-| Преди | Сега |
+| Before | Now |
 |---|---|
-| Всеки път различен адрес | Един вход: `hub.vasko.blog` |
-| Трудно за споделяне | Един линк стига |
-| Различни правила за всяка услуга | Еднакви правила за всички |
+| A different address every time | One entry point: `hub.vasko.blog` |
+| Hard to share | One link is all you need |
+| Different rules for each service | The same rules for all services |
 
-## Два начина за достъп
+## Two ways to access services
 
-Всяка услуга има **два** адреса и двата работят еднакво:
+Each service has **two** addresses, and both work the same way:
 
-**По път** — удобно за споделяне и за код:
+**By path** — convenient for sharing and for code:
 
 ```
 https://hub.vasko.blog/webinar/
 ```
 
-**По поддомейн** — удобно, когато искаш отделен адрес за приложение:
+**By subdomain** — convenient when you want a separate address for an application:
 
 ```
 https://webinar.hub.vasko.blog/
 ```
 
-## Какво получаваш
+## What you get
 
-- Същите услуги, същото съдържание — само адресът е друг.
-- Всичко минава по **HTTPS**.
-- Работи и с **WebSocket** (живо видео, чат, уебинари в реално време).
-- Нищо не се кешира допълнително — виждаш актуалното съдържание.
+- The same services and content — only the address is different.
+- Everything uses **HTTPS**.
+- **WebSocket** is supported (live video, chat, and real-time webinars).
+- No additional caching — you see the latest content.
 
-## Какво не се променя
+## What does not change
 
-Ако вече ползваш директния адрес на услугата (напр. `webinar.vasko.blog`), той продължава да работи. `hub.vasko.blog` е допълнителен вход, не замяна.
+If you already use a service's direct address (for example, `webinar.vasko.blog`), it will continue to work. `hub.vasko.blog` is an additional entry point, not a replacement.
 
-## Следваща стъпка
+## Next step
 
-→ [02 — Услуги](02-services.md)
+→ [02 — Services](02-services.md)

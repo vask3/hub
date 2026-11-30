@@ -1,53 +1,52 @@
-# 02 — Услуги
+# 02 — Services
 
-Пълен списък с това, което се стига през `hub.vasko.blog`.
+Complete list of services available through `hub.vasko.blog`.
 
-| Услуга | По път | По поддомейн | Какво е |
+| Service | Path | Subdomain | Description |
 |---|---|---|---|
-| `webinar` | `hub.vasko.blog/webinar/` | `webinar.hub.vasko.blog` | Уебинари |
-| `stream` | `hub.vasko.blog/stream/` | `stream.hub.vasko.blog` | Видео на живо |
-| `blog` | `hub.vasko.blog/blog/` | `blog.hub.vasko.blog` | Блогът |
-| `drop` | `hub.vasko.blog/drop/` | `drop.hub.vasko.blog` | Споделяне на файлове |
+| `webinar` | `hub.vasko.blog/webinar/` | `webinar.hub.vasko.blog` | Webinars |
+| `stream` | `hub.vasko.blog/stream/` | `stream.hub.vasko.blog` | Live video |
+| `blog` | `hub.vasko.blog/blog/` | `blog.hub.vasko.blog` | Blog |
+| `drop` | `hub.vasko.blog/drop/` | `drop.hub.vasko.blog` | File sharing |
 | `solve` | `hub.vasko.blog/solve/` | `solve.hub.vasko.blog` | Solve |
-| `api` | `hub.vasko.blog/api/` | `api.hub.vasko.blog` | Основен API |
+| `api` | `hub.vasko.blog/api/` | `api.hub.vasko.blog` | Main API |
 
-## Примери
+## Examples
 
-**Уебинар:**
+**Webinar:**
 
 ```
 https://hub.vasko.blog/webinar/room/42
 ```
 
-**Видео на живо:**
+**Live video:**
 
 ```
 https://hub.vasko.blog/stream/live
 ```
 
-**Файл:**
+**File:**
 
 ```
 https://hub.vasko.blog/drop/a1b2c3
 ```
 
-## Служебни адреси
+## System endpoints
 
-| Адрес | Връща |
+| Address | Returns |
 |---|---|
-| `https://hub.vasko.blog/` | списък с услугите |
-| `https://hub.vasko.blog/_health` | дали системата работи |
-| `https://hub.vasko.blog/_routes` | технически списък с маршрутите |
+| `https://hub.vasko.blog/` | List of services |
+| `https://hub.vasko.blog/_health` | Whether the system is running |
+| `https://hub.vasko.blog/_routes` | Technical list of routes |
 
-## Ако услуга не се отваря
+## If a service does not open
 
-Ако видиш `404` — услугата или не съществува, или не е публично достъпна през `hub.vasko.blog`. Опитай директния ѝ адрес.
+If you see `404`, the service either does not exist or is not publicly available through `hub.vasko.blog`. Try its direct address.
 
-Ако видиш `502` — услугата е временно недостъпна. Пробвай отново след минута.
+If you see `502`, the service is temporarily unavailable. Try again in a minute.
 
-→ [04 — Грешки](04-errors.md)
+→ [04 — Errors](04-errors.md)
 
-## Следваща стъпка
+## Next step
 
-→ [03 — Как се използва](03-usage.md)
-
+→ [03 — Usage](03-usage.md)

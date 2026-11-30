@@ -1,26 +1,26 @@
-# hub.vasko.blog — документация
+# hub.vasko.blog — Documentation
 
-Една точка за достъп до всички услуги на `vasko.blog`.
+A single entry point for all `vasko.blog` services.
 
-| # | Страница | За какво |
+| # | Page | About |
 |---|---|---|
-| 01 | [Въведение](01-introduction.md) | Какво е `hub.vasko.blog` и защо съществува |
-| 02 | [Услуги](02-services.md) | Пълен списък с адреси |
-| 03 | [Как се използва](03-usage.md) | Браузър, `curl`, JavaScript, WebSocket |
-| 04 | [Грешки](04-errors.md) | Какво означават кодовите 404 / 502 / 508 |
-| 05 | [Чести въпроси](05-faq.md) | Бързи отговори |
+| 01 | [Overview](01-overview.md) | What `hub.vasko.blog` is and why it exists |
+| 02 | [Services](02-services.md) | Complete list of service addresses |
+| 03 | [Usage](03-usage.md) | Browser, `curl`, JavaScript, and WebSocket |
+| 04 | [Errors](04-errors.md) | What the 404 / 502 / 508 codes mean |
+| 05 | [FAQ](05-faq.md) | Quick answers |
 
 ---
 
-## Най-краткото възможно
+## The short version
 
-Отвори `https://hub.vasko.blog` — там е списъкът с услугите.
+Open `https://hub.vasko.blog` to see the list of services.
 
-Всяка услуга се стига по два начина:
+Each service is available in two ways:
 
 ```
-https://hub.vasko.blog/webinar/     ← по път
-https://webinar.hub.vasko.blog/     ← по поддомейн
+https://hub.vasko.blog/webinar/     ← path
+https://webinar.hub.vasko.blog/     ← subdomain
 ```
 
-И двете водят до едно и също място.
+Both lead to the same place.
