@@ -1,0 +1,8 @@
+[
+  { "name": "webinar", "target": "https://webinar.vasko.blog", "description": "Webinars" },
+  { "name": "stream",  "target": "https://stream.vasko.blog",  "description": "Video streaming" },
+  { "name": "blog",    "target": "https://vasko.blog",         "description": "The blog" },
+  { "name": "drop",    "target": "https://drop.vasko.blog",    "description": "File drop" },
+  { "name": "solve",   "target": "https://solve.vasko.blog",   "description": "Solve" },
+  { "name": "api",     "target": "https://vaskoai.grackiglas.workers.dev", "description": "Main API (vaskoai Worker)" }
+]
