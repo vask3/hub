@@ -1,6 +1,6 @@
 import type { Env } from "./types";
 import { DEFAULT_ROUTES, type ServiceRoute } from "./config";
-import { corsPreflight, indexPage, json, matchRoute, notFound, proxy } from "./router";
+import { corsPreflight, docsPage, indexPage, json, matchRoute, notFound, proxy } from "./router";
 
 const KV_KEY = "routes";
 const KV_TTL_MS = 60_000;
@@ -55,6 +55,11 @@ export default {
         if (request.method === "OPTIONS" && env.CORS_ORIGIN) {
           return corsPreflight(env);
         }
+      }
+
+      // ── Documentation ────────────────────────────────────────────────
+      if (isRouterHost && (url.pathname === "/docs" || url.pathname === "/docs/")) {
+        return docsPage(env, routes, routerHost);
       }
 
       // ── Index ────────────────────────────────────────────────────────
