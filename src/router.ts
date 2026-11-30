@@ -111,6 +111,40 @@ function buildHeaders(request: Request, route: ServiceRoute, url: URL): Headers 
 
 /* ────────────────────────────  Proxy  ─────────────────────────── */
 
+/**
+ * Rewrite an upstream redirect so the browser stays on the router host.
+ * https://webinar.vasko.blog/room/42  ->  https://hub.vasko.blog/webinar/room/42
+ */
+function rewriteLocation(
+  location: string,
+  upstreamUrl: URL,
+  route: ServiceRoute,
+  match: Match,
+  routerHost: string,
+): string {
+  let loc: URL;
+  try {
+    loc = new URL(location, upstreamUrl);
+  } catch {
+    return location;
+  }
+
+  if (loc.hostname.toLowerCase() !== upstreamUrl.hostname.toLowerCase()) {
+    return location;
+  }
+
+  const basePath = new URL(route.target).pathname.replace(/\/+$/, "");
+  let path = loc.pathname;
+  if (basePath && path.startsWith(basePath)) {
+    path = path.slice(basePath.length);
+  }
+  if (!path) path = "/";
+
+  const host = match.mode === "path" ? routerHost : `${route.name}.${routerHost}`;
+  const prefix = match.mode === "path" ? `/${route.name}` : "";
+  return `https://${host}${prefix}${path}${loc.search}${loc.hash}`;
+}
+
 export async function proxy(
   request: Request,
   env: Env,
@@ -167,6 +201,23 @@ export async function proxy(
   if (env.CORS_ORIGIN) {
     headers.set("Access-Control-Allow-Origin", env.CORS_ORIGIN);
     headers.append("Vary", "Origin");
+  }
+
+  // Keep the browser on the router host when the upstream redirects to itself.
+  if (response.status >= 300 && response.status < 400) {
+    const location = headers.get("Location");
+    if (location) {
+      headers.set("Location", rewriteLocation(location, upstreamUrl, route, match, url.hostname));
+    }
+  }
+
+  // Cookies set for the upstream domain would be rejected on the router host.
+  const cookies = headers.getSetCookie?.() ?? [];
+  if (cookies.length) {
+    headers.delete("Set-Cookie");
+    for (const cookie of cookies) {
+      headers.append("Set-Cookie", cookie.replace(/;\s*Domain=[^;]+/i, ""));
+    }
   }
 
   return new Response(response.body, {
