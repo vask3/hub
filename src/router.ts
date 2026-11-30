@@ -203,18 +203,97 @@ export function corsPreflight(env: Env): Response {
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const activeRoutes = (routes: ServiceRoute[]) =>
+  routes.filter((r) => r.enabled !== false && !BLOCKED.has(r.name.toLowerCase()));
+
+/* ────────────────────────────  Layout  ────────────────────────── */
+
+const STYLES = `
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 3rem 1.25rem 4rem;
+    font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #0b0d10; color: #e6e8eb;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { margin-bottom: 2.25rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .3rem; letter-spacing: -.015em; }
+  h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; letter-spacing: -.01em; }
+  h3 { font-size: .92rem; margin: 1.75rem 0 .5rem; color: #cfd4da; }
+  p { margin: 0 0 1rem; }
+  .sub { margin: 0; color: #8b939e; font-size: .9rem; }
+  .nav { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.1rem; }
+  .btn {
+    display: inline-block; padding: .45rem .85rem; border-radius: 6px;
+    background: #f6821f; color: #0b0d10; font-weight: 600; font-size: .82rem;
+    text-decoration: none;
+  }
+  .btn:hover { background: #ff9a45; }
+  .btn.ghost {
+    background: transparent; color: #c9ced5;
+    border: 1px solid #262b33;
+  }
+  .btn.ghost:hover { border-color: #3a414b; color: #fff; }
+  table { width: 100%; border-collapse: collapse; margin: .5rem 0 1rem; }
+  th, td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid #1c2027; vertical-align: top; }
+  th { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: #6b7480; font-weight: 600; }
+  a { color: #f6821f; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .muted { color: #8b939e; font-size: .85rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; }
+  code {
+    background: #16191f; padding: .12rem .38rem; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84em;
+  }
+  pre {
+    background: #101318; border: 1px solid #1c2027; border-radius: 8px;
+    padding: .9rem 1rem; overflow-x: auto; margin: 0 0 1rem;
+  }
+  pre code { background: none; padding: 0; font-size: .82rem; }
+  ul { padding-left: 1.15rem; margin: 0 0 1rem; }
+  li { margin-bottom: .35rem; }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid #1c2027; color: #5c646f; font-size: .78rem; }
+  .pill {
+    display: inline-block; padding: .1rem .45rem; border-radius: 999px;
+    background: #16261a; color: #6ee7a0; font-size: .7rem; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+`;
+
+function shell(opts: { title: string; subtitle: string; body: string; footer: string }): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(opts.title)}</title>
+<style>${STYLES}</style>
+</head>
+<body>
+<div class="wrap">
+${opts.body}
+<footer>${opts.footer}</footer>
+</div>
+</body>
+</html>`;
+}
+
+/* ────────────────────────────  Index  ─────────────────────────── */
+
 export function indexPage(
   request: Request,
   env: Env,
   routes: ServiceRoute[],
   routerHost: string,
 ): Response {
-  const active = routes.filter((r) => r.enabled !== false && !BLOCKED.has(r.name.toLowerCase()));
+  const active = activeRoutes(routes);
   const accept = request.headers.get("Accept") || "";
 
   if (!accept.includes("text/html")) {
     return json({
       router: routerHost,
+      documentation: `https://${routerHost}/docs`,
       services: active.map((r) => ({
         name: r.name,
         path: `https://${routerHost}/${r.name}/`,
@@ -229,57 +308,193 @@ export function indexPage(
     .map(
       (r) => `
       <tr>
-        <td><a href="/${escapeHtml(r.name)}/">${escapeHtml(r.name)}</a></td>
+        <td><a href="/${escapeHtml(r.name)}/"><strong>${escapeHtml(r.name)}</strong></a></td>
         <td class="muted">${escapeHtml(r.description ?? "")}</td>
-        <td class="muted mono">${escapeHtml(r.target)}</td>
+        <td class="mono"><a href="/${escapeHtml(r.name)}/">/${escapeHtml(r.name)}/</a></td>
+        <td class="mono muted">${escapeHtml(r.name)}.${escapeHtml(routerHost)}</td>
       </tr>`,
     )
     .join("");
 
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(env.INDEX_TITLE || routerHost)}</title>
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 3rem 1.25rem;
-    font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #0b0d10; color: #e6e8eb;
-  }
-  main { max-width: 820px; margin: 0 auto; }
-  h1 { font-size: 1.35rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
-  p.sub { margin: 0 0 2rem; color: #8b939e; font-size: .9rem; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid #1c2027; }
-  th { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #6b7480; font-weight: 600; }
-  a { color: #f6821f; text-decoration: none; font-weight: 600; }
-  a:hover { text-decoration: underline; }
-  .muted { color: #8b939e; font-size: .85rem; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
-  footer { margin-top: 2rem; color: #5c646f; font-size: .78rem; }
-</style>
-</head>
-<body>
-<main>
+  const body = `
+<header>
   <h1>${escapeHtml(env.INDEX_TITLE || routerHost)}</h1>
-  <p class="sub">Router for <span class="mono">${escapeHtml(routerHost)}</span> &mdash; reachable by path or by subdomain.</p>
-  <table>
-    <thead><tr><th>Service</th><th>Description</th><th>Upstream</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-  <footer>${active.length} active services &middot; <a href="/_routes">/_routes</a> &middot; <a href="/_health">/_health</a></footer>
-</main>
-</body>
-</html>`;
+  <p class="sub">One entry point for every service on <span class="mono">${escapeHtml(routerHost)}</span>.</p>
+  <nav class="nav">
+    <a class="btn" href="/docs">Documentation &rarr;</a>
+    <a class="btn ghost" href="/_health">Health</a>
+    <a class="btn ghost" href="/_routes">Routes (JSON)</a>
+  </nav>
+</header>
 
-  return new Response(html, {
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-  });
+<h2>Services</h2>
+<table>
+  <thead>
+    <tr><th>Service</th><th>Description</th><th>By path</th><th>By subdomain</th></tr>
+  </thead>
+  <tbody>${rows}</tbody>
+</table>
+
+<h2>How to reach a service</h2>
+<p>Every service answers on two addresses. Both go to the same place.</p>
+<pre><code>https://${escapeHtml(routerHost)}/webinar/room/42   &larr; by path
+https://webinar.${escapeHtml(routerHost)}/room/42   &larr; by subdomain</code></pre>
+<p class="muted">Method, body, query string and headers are forwarded unchanged. WebSockets pass through.</p>`;
+
+  const footer = `${active.length} active services &middot; <a href="/docs">docs</a> &middot; <a href="/_health">health</a> &middot; <a href="/_routes">routes</a>`;
+
+  return new Response(
+    shell({ title: env.INDEX_TITLE || routerHost, subtitle: "", body, footer }),
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
 }
+
+/* ────────────────────────────  Docs  ──────────────────────────── */
+
+export function docsPage(
+  env: Env,
+  routes: ServiceRoute[],
+  routerHost: string,
+): Response {
+  const active = activeRoutes(routes);
+
+  const serviceRows = active
+    .map(
+      (r) => `
+      <tr>
+        <td class="mono"><strong>${escapeHtml(r.name)}</strong></td>
+        <td class="mono"><a href="/${escapeHtml(r.name)}/">/${escapeHtml(r.name)}/</a></td>
+        <td class="mono muted">${escapeHtml(r.name)}.${escapeHtml(routerHost)}</td>
+        <td class="muted">${escapeHtml(r.description ?? "")}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const body = `
+<header>
+  <h1>Documentation</h1>
+  <p class="sub">Everything you need to use <span class="mono">${escapeHtml(routerHost)}</span>.</p>
+  <nav class="nav">
+    <a class="btn ghost" href="/">&larr; Back to services</a>
+  </nav>
+</header>
+
+<h2>Overview</h2>
+<p>
+  <span class="mono">${escapeHtml(routerHost)}</span> is a single entry point in front of every
+  service. Instead of remembering a different hostname per service, you use one.
+</p>
+<p>Each service is reachable in two ways, and both lead to the same place:</p>
+<pre><code>https://${escapeHtml(routerHost)}/webinar/room/42   &larr; by path
+https://webinar.${escapeHtml(routerHost)}/room/42   &larr; by subdomain</code></pre>
+
+<h2>Services</h2>
+<table>
+  <thead>
+    <tr><th>Service</th><th>By path</th><th>By subdomain</th><th>Description</th></tr>
+  </thead>
+  <tbody>${serviceRows}</tbody>
+</table>
+
+<h2>Endpoints</h2>
+<table>
+  <thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">GET /</td><td>Service index &mdash; HTML in a browser, JSON for <code>curl</code></td></tr>
+    <tr><td class="mono">GET /docs</td><td>This page</td></tr>
+    <tr><td class="mono">GET /_health</td><td>Health check as JSON</td></tr>
+    <tr><td class="mono">GET /_routes</td><td>Current route table as JSON</td></tr>
+  </tbody>
+</table>
+
+<h2>Usage</h2>
+
+<h3>Browser</h3>
+<p>Open <span class="mono">https://${escapeHtml(routerHost)}</span> and pick a service. Everything behaves exactly as on the service's own address.</p>
+
+<h3>curl</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/webinar/
+
+curl "https://${escapeHtml(routerHost)}/api/items?limit=10"
+
+curl -X POST https://${escapeHtml(routerHost)}/api/items \\
+  -H "Content-Type: application/json" \\
+  -d '{"name":"test"}'</code></pre>
+
+<h3>JavaScript</h3>
+<pre><code>const res = await fetch("https://${escapeHtml(routerHost)}/api/items");
+const data = await res.json();</code></pre>
+
+<h3>WebSocket</h3>
+<p>Same address, <code>wss://</code> scheme:</p>
+<pre><code>const ws = new WebSocket("wss://${escapeHtml(routerHost)}/stream/live");</code></pre>
+
+<h2>What is preserved</h2>
+<ul>
+  <li>HTTP method (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>, &hellip;)</li>
+  <li>Request body</li>
+  <li>Query string</li>
+  <li>All client headers</li>
+  <li>WebSocket connections</li>
+</ul>
+
+<h2>Headers added</h2>
+<table>
+  <thead><tr><th>Header</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">X-Forwarded-Host</td><td>Hostname the client opened</td></tr>
+    <tr><td class="mono">X-Forwarded-Proto</td><td><code>https</code></td></tr>
+    <tr><td class="mono">X-Forwarded-For</td><td>Client IP</td></tr>
+    <tr><td class="mono">X-Real-IP</td><td>Client IP</td></tr>
+    <tr><td class="mono">X-Router-Service</td><td>Service name</td></tr>
+  </tbody>
+</table>
+
+<h2>Errors</h2>
+<p>Failures return JSON with an <code>error</code> field.</p>
+<table>
+  <thead><tr><th>Code</th><th>Error</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">404</td><td class="mono">unknown_service</td><td>The service does not exist or is not public here</td></tr>
+    <tr><td class="mono">502</td><td class="mono">upstream_unreachable</td><td>The service exists but is not responding</td></tr>
+    <tr><td class="mono">508</td><td class="mono">routing_loop</td><td>Misconfiguration &mdash; the service points at the router itself</td></tr>
+    <tr><td class="mono">500</td><td class="mono">router_failure</td><td>Unexpected error</td></tr>
+  </tbody>
+</table>
+
+<h3>Example</h3>
+<pre><code>{
+  "error": "unknown_service",
+  "path": "/meet/",
+  "available": [${active.map((r) => `"${r.name}"`).join(", ")}]
+}</code></pre>
+
+<h2>FAQ</h2>
+
+<h3>Do I need to change links I already use?</h3>
+<p>No. Direct service addresses keep working. This is an additional entry point, not a replacement.</p>
+
+<h3>Path or subdomain &mdash; which should I use?</h3>
+<p>Either. Path is easier to share; subdomain suits apps that expect their own hostname.</p>
+
+<h3>Is content cached?</h3>
+<p>No. The router adds no caching &mdash; you see exactly what the service returns.</p>
+
+<h3>Are there rate limits?</h3>
+<p>The router imposes none. If the service behind it has limits, you get its response.</p>
+
+<h3>How do I check whether the system is up?</h3>
+<p>Open <a href="/_health">/_health</a>. If it returns <code>"ok": true</code>, it is running.</p>`;
+
+  const footer = `<span class="pill">live</span> &middot; ${active.length} services &middot; <a href="/">home</a> &middot; <a href="/_health">health</a> &middot; <a href="/_routes">routes</a>`;
+
+  return new Response(
+    shell({ title: `Documentation — ${env.INDEX_TITLE || routerHost}`, subtitle: "", body, footer }),
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
+/* ────────────────────────────  404  ───────────────────────────── */
 
 export function notFound(
   request: Request,
@@ -288,7 +503,7 @@ export function notFound(
   routerHost: string,
   pathname: string,
 ): Response {
-  const active = routes.filter((r) => r.enabled !== false && !BLOCKED.has(r.name.toLowerCase()));
+  const active = activeRoutes(routes);
   const accept = request.headers.get("Accept") || "";
 
   if (!accept.includes("text/html")) {
@@ -306,17 +521,23 @@ export function notFound(
     .map((r) => `<li><a href="/${escapeHtml(r.name)}/">${escapeHtml(r.name)}</a></li>`)
     .join("");
 
+  const body = `
+<header>
+  <h1>Unknown service</h1>
+  <p class="sub"><span class="mono">${escapeHtml(pathname)}</span> does not match any route.</p>
+  <nav class="nav">
+    <a class="btn ghost" href="/">&larr; Back to services</a>
+    <a class="btn ghost" href="/docs">Documentation</a>
+  </nav>
+</header>
+
+<h2>Available services</h2>
+<ul>${list}</ul>`;
+
+  const footer = `<a href="/">home</a> &middot; <a href="/docs">docs</a> &middot; <a href="/_health">health</a>`;
+
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>404 &mdash; ${escapeHtml(routerHost)}</title>
-<style>body{margin:0;padding:3rem 1.25rem;font:15px/1.6 ui-sans-serif,system-ui,sans-serif;background:#0b0d10;color:#e6e8eb}
-main{max-width:640px;margin:0 auto}h1{font-size:1.2rem}a{color:#f6821f;text-decoration:none;font-weight:600}
-code{background:#16191f;padding:.15rem .4rem;border-radius:4px;font-size:.85em}ul{padding-left:1.1rem}</style>
-</head><body><main>
-<h1>Unknown service</h1>
-<p><code>${escapeHtml(pathname)}</code> does not match any route.</p>
-<p>Available services:</p><ul>${list}</ul>
-</main></body></html>`,
+    shell({ title: `404 — ${routerHost}`, subtitle: "", body, footer }),
     { status: 404, headers: { "content-type": "text/html; charset=utf-8" } },
   );
 }
