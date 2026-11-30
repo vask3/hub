@@ -1,28 +1,26 @@
-# vasko-router
+# hub.vasko.blog — документация
 
-Router / API gateway Worker for the `vasko.blog` services.
+Една точка за достъп до всички услуги на `vasko.blog`.
 
-- **Hostname:** `hub.vasko.blog`
-- **Worker:** `vasko-router`
+| # | Страница | За какво |
+|---|---|---|
+| 01 | [Въведение](01-introduction.md) | Какво е `hub.vasko.blog` и защо съществува |
+| 02 | [Услуги](02-services.md) | Пълен списък с адреси |
+| 03 | [Как се използва](03-usage.md) | Браузър, `curl`, JavaScript, WebSocket |
+| 04 | [Грешки](04-errors.md) | Какво означават кодовите 404 / 502 / 508 |
+| 05 | [Чести въпроси](05-faq.md) | Бързи отговори |
 
-## Documentation
+---
 
-Full documentation is split into separate pages — start here:
+## Най-краткото възможно
 
-**[docs/README.md](docs/README.md)**
+Отвори `https://hub.vasko.blog` — там е списъкът с услугите.
 
-| # | Page |
-|---|---|
-| 01 | [Overview](docs/01-overview.md) |
-| 02 | [Deploy via Git](docs/02-deploy-git.md) |
-| 03 | [Deploy from CLI](docs/03-deploy-cli.md) |
-| 04 | [API token](docs/04-api-token.md) |
-| 05 | [Routes](docs/05-routes.md) |
-| 06 | [Troubleshooting](docs/06-troubleshooting.md) |
+Всяка услуга се стига по два начина:
 
-## Quick start
+```
+https://hub.vasko.blog/webinar/     ← по път
+https://webinar.hub.vasko.blog/     ← по поддомейн
+```
 
-```bash
-npm install
-npx wrangler login
-npm run deploy
+И двете водят до едно и също място.
