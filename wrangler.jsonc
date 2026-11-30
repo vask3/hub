@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vasko-router",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+
+  // Keep the workers.dev URL available for testing before the domain is live.
+  "workers_dev": true,
+
+  "observability": {
+    "enabled": true
+  },
+
+  "vars": {
+    // Primary hostname of the router. Change this (and the route below) to use another name.
+    "ROUTER_HOST": "hub.vasko.blog",
+
+    // Title shown on the index page.
+    "INDEX_TITLE": "vasko.blog services",
+
+    // When set (e.g. "*" or "https://vasko.blog"), the router answers OPTIONS
+    // preflight requests and adds CORS headers to proxied responses.
+    "CORS_ORIGIN": ""
+  },
+
+  // ── Option 1 (recommended): Custom Domain ──────────────────────────────
+  // The Worker IS the origin. Cloudflare creates the DNS record and the
+  // certificate automatically.
+  "routes": [
+    { "pattern": "hub.vasko.blog", "custom_domain": true }
+  ]
+
+  // ── Option 2: Route in front of an existing record ─────────────────────
+  // If the Custom Domain fails because of the wildcard *.vasko.blog CNAME:
+  //   1) add a proxied AAAA 100:: record for hub.vasko.blog
+  //   2) comment out the "routes" block above and uncomment this one:
+  //
+  // "routes": [
+  //   { "pattern": "hub.vasko.blog/*", "zone_name": "vasko.blog" }
+  // ]
+
+  // ── Optional: change routes without redeploying ────────────────────────
+  // Create a KV namespace and uncomment:
+  //
+  // "kv_namespaces": [
+  //   { "binding": "ROUTES", "id": "<KV_NAMESPACE_ID>" }
+  // ]
+  //
+  // Then: npx wrangler kv key put --binding ROUTES routes --path ./routes.example.json
+  // The value is the same array shape as DEFAULT_ROUTES in src/config.ts.
+}
