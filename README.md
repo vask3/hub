@@ -32,4 +32,24 @@ Internal endpoints (router host only):
 ## Blocked services
 
 These names are **never** routed by this Worker:
+meet tv lab mc node panel club ham hi hosting
 
+
+Both `/<name>/...` and `<name>.hub.vasko.blog/...` return `404`. They are served
+by their own DNS records / tunnel and must stay that way.
+
+The list lives in `BLOCKED_SERVICES` in `src/config.ts`. Remove a name from it
+only if you actually want the router to take that hostname over.
+
+---
+
+## Structure
+vasko-router/ ├── wrangler.jsonc # Worker config, domain, vars ├── package.json ├── tsconfig.json ├── routes.example.json # example KV override ├── .dev.vars.example └── src/ ├── index.ts # entry point, internal endpoints ├── router.ts # match / proxy / index / 404 ├── config.ts # <- add your services here └── types.ts # env types
+---
+
+## Setup
+
+```bash
+npm install
+npx wrangler login
+npm run dev          # http://localhost:8787
