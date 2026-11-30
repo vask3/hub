@@ -421,6 +421,77 @@ export function docsPage(
     )
     .join("");
 
+  const commandsSection = `
+<h2>Command reference</h2>
+<p>Every command below works against the router. Replace <code>&lt;service&gt;</code> with any service name from the Services table.</p>
+
+<h3>Any service</h3>
+<table>
+  <thead><tr><th>Goal</th><th>Command</th></tr></thead>
+  <tbody>
+    <tr><td>Open the home page</td><td><code>curl https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Status code only</td><td><code>curl -s -o /dev/null -w "%{http_code}" https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Response headers only</td><td><code>curl -sI https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Full request/response trace</td><td><code>curl -v https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Follow redirects</td><td><code>curl -L https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Send JSON</td><td><code>curl -X POST -H "Content-Type: application/json" -d '{"k":"v"}' https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Send form data</td><td><code>curl -X POST -F "name=value" https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Upload a file</td><td><code>curl -F "file=@photo.jpg" https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Download to disk</td><td><code>curl -O https://${escapeHtml(routerHost)}/&lt;service&gt;/file.zip</code></td></tr>
+    <tr><td>Bearer token</td><td><code>curl -H "Authorization: Bearer $TOKEN" https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Basic auth</td><td><code>curl -u user:pass https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Custom header</td><td><code>curl -H "X-Custom: value" https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Query string</td><td><code>curl "https://${escapeHtml(routerHost)}/&lt;service&gt;/?limit=10&amp;page=2"</code></td></tr>
+    <tr><td>Compressed response</td><td><code>curl --compressed https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>Timeout</td><td><code>curl --max-time 10 https://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+    <tr><td>WebSocket</td><td><code>wscat -c wss://${escapeHtml(routerHost)}/&lt;service&gt;/</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Webinar</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/webinar/
+curl https://${escapeHtml(routerHost)}/webinar/room/42
+curl -sI https://${escapeHtml(routerHost)}/webinar/
+wscat -c wss://${escapeHtml(routerHost)}/webinar/room/42</code></pre>
+
+<h3>Stream</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/stream/
+curl https://${escapeHtml(routerHost)}/stream/live
+curl -sI https://${escapeHtml(routerHost)}/stream/
+wscat -c wss://${escapeHtml(routerHost)}/stream/live</code></pre>
+
+<h3>Blog</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/blog/
+curl https://${escapeHtml(routerHost)}/blog/post/hello
+curl -s -o /dev/null -w "%{http_code}" https://${escapeHtml(routerHost)}/blog/</code></pre>
+
+<h3>Drop</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/drop/
+curl -F "file=@photo.jpg" https://${escapeHtml(routerHost)}/drop/upload
+curl -O https://${escapeHtml(routerHost)}/drop/a1b2c3</code></pre>
+
+<h3>Solve</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/solve/
+curl -X POST -H "Content-Type: application/json" -d '{"input":"test"}' https://${escapeHtml(routerHost)}/solve/</code></pre>
+
+<h3>API</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/api/
+curl "https://${escapeHtml(routerHost)}/api/items?limit=10"
+curl -X POST https://${escapeHtml(routerHost)}/api/items
+curl -X DELETE https://${escapeHtml(routerHost)}/api/items/42
+curl -H "Authorization: Bearer $TOKEN" https://${escapeHtml(routerHost)}/api/me</code></pre>
+
+<h3>Diagnostics</h3>
+<pre><code>curl https://${escapeHtml(routerHost)}/_health
+curl https://${escapeHtml(routerHost)}/_routes
+curl -sI https://${escapeHtml(routerHost)}/webinar/ | grep -i x-router</code></pre>
+
+<h3>Test every service at once</h3>
+<pre><code>for service in webinar stream blog drop solve api; do
+  printf '%s: ' "$service"
+  curl -s -o /dev/null -w '%{http_code}\\n' "https://${escapeHtml(routerHost)}/$service/"
+done</code></pre>`;
+
   const body = `
 <header>
   <h1>Documentation</h1>
@@ -519,6 +590,8 @@ const data = await res.json();</code></pre>
   "path": "/meet/",
   "available": [${active.map((r) => `"${r.name}"`).join(", ")}]
 }</code></pre>
+
+${commandsSection}
 
 <h2>FAQ</h2>
 
